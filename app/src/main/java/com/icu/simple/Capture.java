@@ -8,6 +8,8 @@ import android.media.Image;
 import android.media.ImageReader;
 import android.media.MediaActionSound;
 import android.media.projection.MediaProjection;
+import android.media.projection.MediaProjectionManager;
+import android.os.Build;
 import android.os.Handler;
 import android.util.DisplayMetrics;
 import android.util.Log;
@@ -45,6 +47,22 @@ public class Capture {
 
     public void initCapture(MediaProjection mediaProject) {
         mediaProjection = mediaProject;
+        
+        // 为Android 14+注册MediaProjection回调
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            mediaProjection.registerCallback(new MediaProjection.Callback() {
+                @Override
+                public void onStop() {
+                    Log.d("Capture", "MediaProjection stopped");
+                    // 清理资源
+                    if (imageReader != null) {
+                        imageReader.close();
+                        imageReader = null;
+                    }
+                }
+            }, new Handler());
+        }
+        
         imageReader = ImageReader.newInstance(width, height, PixelFormat.RGBA_8888, 1);
         mediaProjection.createVirtualDisplay("ScreenShout",
                 width,height,dpi,

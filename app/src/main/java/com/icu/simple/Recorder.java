@@ -6,6 +6,8 @@ import android.hardware.display.VirtualDisplay;
 import android.media.MediaActionSound;
 import android.media.MediaRecorder;
 import android.media.projection.MediaProjection;
+import android.os.Build;
+import android.os.Handler;
 import android.util.DisplayMetrics;
 import android.util.Log;
 
@@ -74,6 +76,20 @@ public class Recorder {
 
     public void initRecorder(MediaProjection mediaProject) {
         mediaProjection = mediaProject;
+        
+        // 为Android 14+注册MediaProjection回调
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            mediaProjection.registerCallback(new MediaProjection.Callback() {
+                @Override
+                public void onStop() {
+                    Log.d("Recorder", "MediaProjection stopped");
+                    // 清理资源
+                    if (running) {
+                        stopRecord();
+                    }
+                }
+            }, new Handler());
+        }
     }
 
 

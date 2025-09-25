@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Android Screen Recorder Live Stream</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f0f0f0;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        .stream-container {
+            text-align: center;
+            margin: 20px 0;
+        }
+        #stream {
+            max-width: 100%;
+            height: auto;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+        }
+        .info {
+            background: #e8f4fd;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .urls {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .urls a {
+            display: block;
+            margin: 5px 0;
+            color: #007bff;
+            text-decoration: none;
+        }
+        .urls a:hover {
+            text-decoration: underline;
+        }
+        .status {
+            text-align: center;
+            margin: 20px 0;
+        }
+        .status.online {
+            color: #28a745;
+        }
+        .status.offline {
+            color: #dc3545;
+        }
+        .vlc-address {
+            background: #fff3cd;
+            padding: 10px;
+            border-radius: 5px;
+            font-family: monospace;
+            word-break: break-all;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📱 Android Screen Recorder Live Stream</h1>
+        
+        <div class="status" id="status">
+            <span class="online">🟢 直播中</span>
+        </div>
+        
+        <div class="stream-container">
+            <img id="stream" src="/stream" alt="Live Stream" />
+        </div>
+        
+        <div class="info">
+            <h3>📋 使用说明</h3>
+            <ul>
+                <li>此页面显示Android设备的实时屏幕录制</li>
+                <li>支持在浏览器中直接观看</li>
+                <li>也可以使用VLC等播放器打开流地址</li>
+                <li>确保设备与观看设备在同一网络下</li>
+            </ul>
+        </div>
+        
+        <div class="urls">
+            <h3>🔗 流媒体地址</h3>
+            <a href="/stream" target="_blank">MJPEG流 (浏览器直接观看)</a>
+            <a href="/hls/playlist.m3u8" target="_blank">HLS流 (VLC等播放器)</a>
+            <a href="/status" target="_blank">服务器状态</a>
+        </div>
+        
+        <div class="info">
+            <h3>📱 VLC播放器使用方法</h3>
+            <ol>
+                <li>打开VLC播放器</li>
+                <li>选择"媒体" → "打开网络串流"</li>
+                <li>输入地址: <div class="vlc-address" id="vlcAddress">http://IP:PORT/stream</div></li>
+                <li>点击播放即可观看实时录屏</li>
+            </ol>
+        </div>
+    </div>
+    
+    <script>
+        // 更新VLC地址显示
+        function updateVlcAddress() {
+            const vlcAddressEl = document.getElementById('vlcAddress');
+            const currentHost = window.location.host;
+            vlcAddressEl.textContent = 'http://' + currentHost + '/stream';
+        }
+        
+        // 检查流状态
+        function checkStatus() {
+            fetch('/status')
+                .then(response => response.json())
+                .then(data => {
+                    const statusEl = document.getElementById('status');
+                    if (data.status === 'running') {
+                        statusEl.innerHTML = '<span class="online">🟢 直播中 - ' + data.ip + ':' + data.port + '</span>';
+                    } else {
+                        statusEl.innerHTML = '<span class="offline">🔴 离线</span>';
+                    }
+                })
+                .catch(error => {
+                    document.getElementById('status').innerHTML = '<span class="offline">🔴 连接失败</span>';
+                });
+        }
+        
+        // 页面加载时初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            updateVlcAddress();
+            checkStatus();
+            
+            // 每5秒检查一次状态
+            setInterval(checkStatus, 5000);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>ExoPlayer HLS Test</title>
+    <meta charset="UTF-8">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f0f0f0;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+        }
+        .video-container {
+            text-align: center;
+            margin: 20px 0;
+        }
+        #videoPlayer {
+            max-width: 100%;
+            height: auto;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+        }
+        .status {
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 5px;
+        }
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        .info {
+            background-color: #d1ecf1;
+            color: #0c5460;
+        }
+        .controls {
+            margin: 20px 0;
+            text-align: center;
+        }
+        button {
+            margin: 5px;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .play-btn {
+            background-color: #28a745;
+            color: white;
+        }
+        .pause-btn {
+            background-color: #ffc107;
+            color: black;
+        }
+        .stop-btn {
+            background-color: #dc3545;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎬 ExoPlayer HLS Test</h1>
+        
+        <div id="status" class="status info">
+            Initializing ExoPlayer...
+        </div>
+        
+        <div class="video-container">
+            <video id="videoPlayer" width="640" height="360" controls>
+                <source src="/hls/playlist.m3u8" type="application/vnd.apple.mpegurl">
+                Your browser does not support HLS.
+            </video>
+        </div>
+        
+        <div class="controls">
+            <button class="play-btn" onclick="playVideo()">▶️ Play</button>
+            <button class="pause-btn" onclick="pauseVideo()">⏸️ Pause</button>
+            <button class="stop-btn" onclick="stopVideo()">⏹️ Stop</button>
+        </div>
+        
+        <div>
+            <h3>📋 Test Information:</h3>
+            <ul>
+                <li><strong>HLS Playlist:</strong> <a href="/hls/playlist.m3u8" target="_blank">/hls/playlist.m3u8</a></li>
+                <li><strong>MJPEG Stream:</strong> <a href="/stream" target="_blank">/stream</a></li>
+                <li><strong>Server Status:</strong> <a href="/status" target="_blank">/status</a></li>
+            </ul>
+        </div>
+        
+        <div>
+            <h3>🔧 Debug Info:</h3>
+            <div id="debug"></div>
+        </div>
+    </div>
+    
+    <script>
+        let video = document.getElementById('videoPlayer');
+        let statusDiv = document.getElementById('status');
+        let debugDiv = document.getElementById('debug');
+        
+        function log(message) {
+            console.log(message);
+            debugDiv.innerHTML += new Date().toLocaleTimeString() + ': ' + message + '<br>';
+        }
+        
+        function updateStatus(message, type) {
+            statusDiv.textContent = message;
+            statusDiv.className = 'status ' + type;
+        }
+        
+        // 视频事件监听
+        video.addEventListener('loadstart', function() {
+            log('Video load started');
+            updateStatus('🔄 Loading video...', 'info');
+        });
+        
+        video.addEventListener('loadedmetadata', function() {
+            log('Video metadata loaded');
+            updateStatus('✅ Video metadata loaded', 'success');
+        });
+        
+        video.addEventListener('canplay', function() {
+            log('Video can start playing');
+            updateStatus('✅ Video ready to play', 'success');
+        });
+        
+        video.addEventListener('play', function() {
+            log('Video started playing');
+            updateStatus('▶️ Video playing', 'success');
+        });
+        
+        video.addEventListener('pause', function() {
+            log('Video paused');
+            updateStatus('⏸️ Video paused', 'info');
+        });
+        
+        video.addEventListener('error', function(e) {
+            log('Video error: ' + e.message);
+            updateStatus('❌ Video error: ' + e.message, 'error');
+        });
+        
+        video.addEventListener('stalled', function() {
+            log('Video stalled');
+            updateStatus('⚠️ Video stalled', 'error');
+        });
+        
+        // 控制函数
+        function playVideo() {
+            video.play().then(() => {
+                log('Play command executed');
+            }).catch(error => {
+                log('Play failed: ' + error.message);
+                updateStatus('❌ Play failed: ' + error.message, 'error');
+            });
+        }
+        
+        function pauseVideo() {
+            video.pause();
+            log('Pause command executed');
+        }
+        
+        function stopVideo() {
+            video.pause();
+            video.currentTime = 0;
+            log('Stop command executed');
+        }
+        
+        // 页面加载时初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            log('ExoPlayer test page loaded');
+            updateStatus('🎬 ExoPlayer test page ready', 'info');
+            
+            // 检查HLS支持
+            if (video.canPlayType('application/vnd.apple.mpegurl')) {
+                log('Browser supports HLS natively');
+                updateStatus('✅ Browser supports HLS natively', 'success');
+            } else {
+                log('Browser does not support HLS natively');
+                updateStatus('⚠️ Browser does not support HLS natively. Try VLC or use MJPEG stream.', 'error');
+            }
+            
+            // 自动尝试播放
+            setTimeout(() => {
+                playVideo();
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

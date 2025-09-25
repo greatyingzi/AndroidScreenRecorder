@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Stream Test</title>
+    <meta charset="UTF-8">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f0f0f0;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+        }
+        #stream {
+            max-width: 100%;
+            height: auto;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+        }
+        .status {
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 5px;
+        }
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        .info {
+            background-color: #d1ecf1;
+            color: #0c5460;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 Stream Test Page</h1>
+        
+        <div id="status" class="status info">
+            Testing stream connection...
+        </div>
+        
+        <div>
+            <h3>MJPEG Stream Test:</h3>
+            <img id="stream" src="/stream" alt="Live Stream" 
+                 onload="onStreamLoad()" 
+                 onerror="onStreamError()" />
+        </div>
+        
+        <div>
+            <h3>Debug Info:</h3>
+            <div id="debug"></div>
+        </div>
+        
+        <div>
+            <h3>Test Links:</h3>
+            <a href="/stream" target="_blank">Direct Stream Link (MJPEG)</a><br>
+            <a href="/hls/playlist.m3u8" target="_blank">HLS Playlist (Experimental)</a><br>
+            <a href="/status" target="_blank">Server Status</a><br>
+            <a href="/" target="_blank">Main Page</a>
+        </div>
+        
+        <div>
+            <h3>HLS Test (Experimental):</h3>
+            <video id="hlsVideo" width="400" height="300" controls>
+                <source src="/hls/playlist.m3u8" type="application/vnd.apple.mpegurl">
+                Your browser does not support HLS.
+            </video>
+            <p><em>Note: HLS support varies by browser. Use VLC or ExoPlayer for best results.</em></p>
+        </div>
+    </div>
+    
+    <script>
+        let debugDiv = document.getElementById('debug');
+        let statusDiv = document.getElementById('status');
+        
+        function log(message) {
+            console.log(message);
+            debugDiv.innerHTML += new Date().toLocaleTimeString() + ': ' + message + '<br>';
+        }
+        
+        function updateStatus(message, type) {
+            statusDiv.textContent = message;
+            statusDiv.className = 'status ' + type;
+        }
+        
+        function onStreamLoad() {
+            log('Stream image loaded successfully');
+            updateStatus('✅ Stream is working!', 'success');
+        }
+        
+        function onStreamError() {
+            log('Stream image failed to load');
+            updateStatus('❌ Stream failed to load', 'error');
+        }
+        
+        // Test server status
+        fetch('/status')
+            .then(response => response.json())
+            .then(data => {
+                log('Server status: ' + JSON.stringify(data));
+                if (data.status === 'running') {
+                    updateStatus('🟢 Server is running on ' + data.ip + ':' + data.port, 'info');
+                } else {
+                    updateStatus('🔴 Server is not running', 'error');
+                }
+            })
+            .catch(error => {
+                log('Failed to get server status: ' + error);
+                updateStatus('❌ Cannot connect to server', 'error');
+            });
+        
+        // Log page load
+        log('Test page loaded');
+        
+        // Test stream URL
+        const streamUrl = '/stream';
+        log('Testing stream URL: ' + streamUrl);
+    </script>
+</body>
+</html>

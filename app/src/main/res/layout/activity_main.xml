@@ -43,5 +43,50 @@
         android:text="取消静音录屏"
         android:onClick="UnMute"/>
 
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="#CCCCCC"
+        android:layout_margin="10dp"/>
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="实时直播功能"
+        android:textSize="18sp"
+        android:textStyle="bold"
+        android:layout_margin="10dp"/>
+
+    <Button
+        android:id="@+id/start_live_stream"
+        android:layout_width="200dp"
+        android:layout_height="wrap_content"
+        android:text="开始直播"
+        android:background="#4CAF50"
+        android:textColor="#FFFFFF"
+        android:onClick="StartLiveStream"/>
+
+    <Button
+        android:id="@+id/stop_live_stream"
+        android:layout_width="200dp"
+        android:layout_height="wrap_content"
+        android:text="停止直播"
+        android:background="#F44336"
+        android:textColor="#FFFFFF"
+        android:onClick="StopLiveStream"/>
+
+    <TextView
+        android:id="@+id/stream_info"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="直播地址将在此显示"
+        android:textSize="12sp"
+        android:padding="10dp"
+        android:background="#E8F5E8"
+        android:layout_margin="10dp"
+        android:textIsSelectable="true"
+        android:autoLink="web"
+        android:linksClickable="true"/>
+
 
 </LinearLayout>
